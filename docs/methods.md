@@ -7,7 +7,8 @@ application: the GeoPickNB notebook illustrates the same method step by step.
 It describes **GeoPick 2.1.1 as implemented** (commit `1907982`), not as intended. Where
 the implementation departs from the Georeferencing Best Practices or has known
 limitations, this is stated in [Known limitations](#known-limitations). Line references
-(`geopick.py:NN`) are to `flask_api/geopick.py` at that commit.
+(`geopick.py:NN`) are to `flask_api/geopick.py` at that commit. Why the method works
+this way, and when each choice was made, is recorded in [decisions.md](decisions.md).
 
 References:
 
