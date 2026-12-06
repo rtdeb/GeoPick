@@ -7,22 +7,21 @@ GeoPick is an open source online companion tool to the Georeferencing Best Pract
 #### Georeferencing methods
 The tool implements both the [point-radius](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#point-radius-method) and [shape](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#shape-method) georeferencing methods.
 
-> **Point-radius method**. Once the [polygon](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#polygons) or [line/path](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#paths) have been digitised, the tool automatically calculates and displays the centroid and the uncertainty. In the case that the centroid does not fall on or within the polygon boundaries or on top of the line path, i.e., a concave geometry, the tool automatically calculates the [corrected centre](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#corrected-center) and places it to the nearest point on the georeferenced line or polygon. It then calculates the smallest enclosing circle to obtain the coordinates uncertainty. A detailed explanation of this process can be found in this [Jupyter notebook](https://github.com/rtdeb/GeoPickNB/blob/main/notebooks/geopick_uncertainty.ipynb).
+> **Point-radius method**. Once the [polygon](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#polygons) or [line/path](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#paths) has been digitised, the tool automatically calculates and displays the [corrected center](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#corrected-center) and the coordinate uncertainty. It first calculates the smallest enclosing circle of the geometry. If the centre of that circle falls on or within the geometry, it is the corrected center and the circle's radius is the uncertainty. If it does not (e.g., a crescent-shaped polygon or most lines), the tool searches the geometry's vertices for the point whose distance to the farthest point of the geometry is smallest; that point becomes the corrected center and that distance the uncertainty. How this is computed, and its known limitations, are described in [docs/methods.md](docs/methods.md). The [GeoPickNB Jupyter notebook](https://github.com/rtdeb/GeoPickNB/blob/main/notebooks/geopick_uncertainty.ipynb) illustrates the process step by step.
 
 > **Shape method**. The tool partially implements the shape method. The digitised polygon or line/path are kept and exported in the Darwin Core [dwc:footprintWKT](https://dwc.tdwg.org/list/#dwc_footprintWKT) format.
-To run: 
 
 #### Data import
-Geometries can be imported via [Well-Known Text (WKT)](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry) format; used by the Darwin Core [dwc:footprintWKT](https://dwc.tdwg.org/list/#dwc_footprintWKT) term. Please note that MULTIPOINT and GEOMETRYCOLLECTION types are not supported.
+Geometries can be imported via [Well-Known Text (WKT)](https://en.wikipedia.org/wiki/Well-known_text_representation_of_geometry) format; used by the Darwin Core [dwc:footprintWKT](https://dwc.tdwg.org/list/#dwc_footprintWKT) term. Please note that MULTIPOINT, MULTIPOLYGON with holes, and GEOMETRYCOLLECTION types are not supported.
 
 #### Data export
 Data is exported in the [Darwin Core format for location data](https://dwc.tdwg.org/terms/#location), including the coordinate uncertainty in metres and the digitised shape in the [Text format defined by ISO 2016](https://www.iso.org/standard/60343.html). Data can be easily copied and pasted into a spreadsheet.
 
 #### On-screen digitisation
-The tool allows the user to digitise polygons, lines and points, at any zoom level, to respresent descriptions of polygonal and lineal localities. Once done, the vertices of both graphical objects can be edited and moved around. In the case of a point, it can be moved around and the radius of uncertainty can be modified.
+The tool allows the user to digitise polygons, lines and circles, at any zoom level, to represent descriptions of polygonal and lineal localities. Once done, the vertices of polygons and lines can be edited and moved around. A circle can be moved around and its radius of uncertainty modified. A point with its uncertainty can also be typed in.
 
 #### Layers
-Georeferencing can be done using OpenStreetMap, or any of the following Google views: Default, Terrain, Satellite, or Hybrid.
+Georeferencing can be done on OpenStreetMap or Esri World Imagery base layers.
 
 #### Site search
 The tool uses the [OpenStreetMap Nominatim API](https://nominatim.openstreetmap.org/ui/about.html) to help do a first approximation to the location of the site to be georeferenced. The polygon returned by the [OpenStreetMap Nominatim API](https://nominatim.openstreetmap.org/ui/about.html) can be easily imported and used.
@@ -35,7 +34,13 @@ Each georeferenced location is assigned a unique locationID (http://rs.tdwg.org/
 _`https://geopick.gbif.org/?locationid=<locationID>`_
 
 ### A FINAL NOTE ON UNCERTAINTY
-GeoPick gives coordinates with seven decimal places following Georeferencing Best Practices ([Chapman and Wieczorek, 2022](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#uncertainty-related-to-coordinate-precision)) and Georeferencing Quick Reference Guide ([Zermoglio et al., 2022](https://docs.gbif.org/georeferencing-quick-reference-guide/1.0/en/#s-coordinate-format)). This allows preservation of the correct coordinates in all formats regardless of how many transformations are done ([Bloom et al., 2020](https://docs.gbif-uat.org/georeferencing-calculator-manual/1.0/en/); [Wiezorek et al., 2010](https://doi.org/10.1080/13658810412331280211)). Accordingly, GeoPick sets coordinate precision to a fixed value of 0.0000001, which is a decimal representation of the number of decimals given with the coordinates ([Darwin Core Maintenance Group, 2021](https://dwc.tdwg.org/terms/#dwc:coordinatePrecision)). Please also note that as in this version of GeoPick, coordinate uncertainty refers only to the radius of the enclosing circle of the geometry and does not take into account other sources of uncertainty such as those derived from measurement accuracy and the accuracy of the underlying maps. To add this extra source of uncertainty please access the Georeferencing Calculator ([Wieczorek C and Wieczorek J.R., 2021](http://georeferencing.org/georefcalculator/gc.html)) and its manual ([Bloom et al., 2020](https://docs.gbif-uat.org/georeferencing-calculator-manual/1.0/en/)).
+GeoPick gives coordinates with seven decimal places following Georeferencing Best Practices ([Chapman and Wieczorek, 2020](https://docs.gbif.org/georeferencing-best-practices/1.0/en/#uncertainty-related-to-coordinate-precision)) and Georeferencing Quick Reference Guide ([Zermoglio et al., 2020](https://docs.gbif.org/georeferencing-quick-reference-guide/1.0/en/#s-coordinate-format)). This allows preservation of the correct coordinates in all formats regardless of how many transformations are done ([Bloom et al., 2020](https://docs.gbif.org/georeferencing-calculator-manual/1.0/en/); [Wieczorek et al., 2004](https://doi.org/10.1080/13658810412331280211)). Accordingly, GeoPick sets coordinate precision to a fixed value of 0.0000001, which is a decimal representation of the number of decimals given with the coordinates ([Darwin Core Maintenance Group, 2021](https://dwc.tdwg.org/terms/#dwc:coordinatePrecision)). Please also note that in this version of GeoPick, coordinate uncertainty refers only to the radius of the circle that encloses the geometry from its corrected center, and does not take into account other sources of uncertainty such as those derived from measurement accuracy and the accuracy of the underlying maps. To add these extra sources of uncertainty please use the Georeferencing Calculator ([Wieczorek C and Wieczorek J.R., 2021](http://georeferencing.org/georefcalculator/gc.html)) and its manual ([Bloom et al., 2020](https://docs.gbif.org/georeferencing-calculator-manual/1.0/en/)).
+
+### DOCUMENTATION
+- [docs/methods.md](docs/methods.md): how a georeference is computed, and its known limitations.
+- [docs/decisions.md](docs/decisions.md): decisions behind the method, and when they were made.
+- [docs/architecture.md](docs/architecture.md): components, data flows and configuration of the application.
+- [API documentation](https://geopick.gbif.org/api_docs.html): the API endpoints.
 
 <hr>
 
@@ -92,20 +97,23 @@ This user will be the owner of the database and GeoPick will use it to open conn
 We created a database called geopick (again, use any name you like) and assigned its ownership to the previously created 'geopick' user.
 
 ##### 2.2 Create a .env file and customize it for your installation
-Create a .env file using the provided .env_example file. Change the key values to suit your installation.  
+Create a .env file in GeoPick's root directory using the provided .env_example file. Change the key values to suit your installation. The .env file configures both the API and the client; [docs/architecture.md](docs/architecture.md#configuration) describes each key.
 
 Look for an entry called 'SQLALCHEMY_DATABASE_URI' in your .env file. This key contains the connection details for the postgresql database. The string has the following structure:
 
-> 'postgres://geopick_username:geopick_password@database_address:database_port/database_name'
+> 'postgresql://geopick_username:geopick_password@database_address:database_port/database_name'
 
 Assuming that we take the values from the example, and PostgreSQL is running on localhost at the usual port (5432), our string would look like this:
 
-> 'postgres://geopick:mypassword@localhost:5432/geopick'
+> 'postgresql://geopick:mypassword@localhost:5432/geopick'
+
+Two keys used by the client need attention:
+
+- `API_URL`: the base URL of the API, ending with a slash (e.g., `http://localhost:5000/`).
+- `BASE_APP_URL`: the path of the application under its web server, used in share links. Leave it empty if the application is served at the root of its address. This key is not in .env_example; add it.
 
 #### 3 Set up the server API
 Requirements: Python version 3.11
-
-You can configure some API parameters by setting an *.env* file at the GeoPick's root directory. You can see an example of it in this repo's *.env_example*
 
 ##### 3.1 Create python virtual environment
 
@@ -154,7 +162,8 @@ Requirements: node v16.16.0
 
 You can change the port by modifying the *webpack.dev.js* file before executing the command *npm run start*. The default port is set at 8085.
 
-> cd GeoPick  
+From GeoPick's root directory, in a new terminal (the API server keeps running in the other one), do:
+
 > npm install  
 > npm run start  
 
