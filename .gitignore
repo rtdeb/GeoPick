@@ -3,9 +3,7 @@
 .npm
 .RData
 .Rhistory
-.Rhistory
 .Rproj.user
-.vscode
 .vscode
 *.pyc
 *.ipynb
@@ -14,8 +12,6 @@
 **/.DS_Store
 dist
 docker
-docs
-flask_api/__pycache__/*
 flask_api/.idea/
 flask_api/commands/__pycache__/
 flask_api/db
@@ -25,7 +21,6 @@ flask_api/tests/__pycache__/
 GeoPick.Rproj
 git_push.sh
 grt_api.patch
-log.md
 node_modules
 notebooks/matomo_params.json
 package-lock.json
