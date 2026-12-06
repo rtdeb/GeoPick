@@ -8,7 +8,8 @@ It describes **GeoPick 2.1.1 as implemented** (commit `1907982`), not as intende
 the implementation departs from the Georeferencing Best Practices or has known
 limitations, this is stated in [Known limitations](#known-limitations). Line references
 (`geopick.py:NN`) are to `flask_api/geopick.py` at that commit. Why the method works
-this way, and when each choice was made, is recorded in [decisions.md](decisions.md).
+this way, and when each choice was made, is recorded in [decisions.md](decisions.md);
+how the application's components fit together, in [architecture.md](architecture.md).
 
 References:
 
