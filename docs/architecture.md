@@ -196,9 +196,10 @@ template. Values are read at two different times:
 
 ## Build, tests and deployment
 
-- **Front end:** `npm run build` (`webpack.prod.js`) writes `dist/`; `npm start`
-  (`webpack.dev.js`) serves it at `http://localhost:8085` for development. Entry points
-  and pages are listed in `webpack.common.js`.
+- **Front end:** built with Node.js 26 (`.nvmrc`; `engines` in `package.json`).
+  `npm run build` (`webpack.prod.js`) writes `dist/`; `npm start` (`webpack.dev.js`)
+  serves it at `http://localhost:8085` for development. Entry points and pages are listed
+  in `webpack.common.js`.
 - **API:** the `Dockerfile` builds the API only (Python 3.11). On start it runs
   `flask db upgrade` and `flask create_superuser`, then serves `app.py` with uWSGI on port
   8000 (4 processes, 2 threads). Its `test` stage builds a test database and runs

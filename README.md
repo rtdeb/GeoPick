@@ -160,7 +160,7 @@ From the root directory, and with the recently created virtual environment activ
 > flask run
 
 #### 4 Set up the client
-Requirements: node v16.16.0
+Requirements: Node.js 26 (the version in `.nvmrc`; with nvm, run `nvm use` in the root directory)
 
 You can change the port by modifying the *webpack.dev.js* file before executing the command *npm run start*. The default port is set at 8085.
 
