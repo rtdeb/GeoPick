@@ -137,12 +137,12 @@ through `/v1/sec` stores nothing.
 1. The user draws a polygon or line (`map.js:390`), imports a Nominatim result
    (`map.js:79`) or pastes WKT (`map.js:149`).
 2. If the layer holds more than one feature, `api.js` combines them into a
-   `MultiPolygon` or `MultiLineString` with turf (`api.js:85`, `api.js:227`).
-3. The front end sends the GeoJSON to `POST /v1/sec` (`api.js:100`, `api.js:241`).
+   `MultiPolygon` or `MultiLineString` with turf (`api.js:85`, `api.js:231`).
+3. The front end sends the GeoJSON to `POST /v1/sec` (`api.js:100`, `api.js:245`).
 4. `app.py` reads it into a GeoSeries in EPSG:4326 and calls `geopick.py`, which returns
    the corrected center, radial, circle and spatial fit.
 5. The front end draws the circle and corrected center and fills the info panel
-   (`info.js:201`).
+   (`info.js:218`).
 
 **Points and circles do not go to the API.** A circle drawn on the map
 (`map.js:390`), a point and uncertainty typed in (`map.js:187`), a WKT `POINT`
@@ -159,8 +159,13 @@ and copied to the info panel as given.
      (`info.js:52`);
    - builds the Darwin Core record (`info.js:109`), adds the circle as
      `sec_representation`, and stores it with `POST /v1/georeference` (`api.js:192`).
+     It counts as stored only on a 2xx reply; otherwise the `locationID` and share link
+     are cleared and an error is shown.
 3. The record is copied to the clipboard as a tab-separated row, with or without a
-   header row (`info.js:104`, `info.js:162`).
+   header row (`info.js:104`, `info.js:162`). All copies go through `copy_text`
+   (`info.js:181`), which reports success only after the write has worked. If it fails
+   (for instance, the browser offers no clipboard outside HTTPS), an error is shown and
+   the stored `locationID` is kept.
 
 ### (c) Opening a share link
 
