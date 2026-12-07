@@ -1,7 +1,6 @@
 // This script contains functionality related to the info side panel plus notification functions
 
 const $ = require("jquery");
-const ui = require("jquery-ui/ui/widgets/dialog");
 const jq_confirm = require("jquery-confirm");
 const p = require("../package.json");
 const { convertToWK } = require("wkt-parser-helper");

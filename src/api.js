@@ -1,6 +1,5 @@
 // This script contains functionality related to interaction with the API
 const $ = require('jquery');
-const ui = require('jquery-ui/ui/widgets/dialog');
 const info = require('./info');
 require('leaflet-spin');
 const { parseFromWK } = require("wkt-parser-helper");
