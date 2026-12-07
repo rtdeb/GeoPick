@@ -4,7 +4,6 @@ const $ = require("jquery");
 const ui = require("jquery-ui/ui/widgets/dialog");
 const jq_confirm = require("jquery-confirm");
 const p = require("../package.json");
-const moment = require("moment");
 const { convertToWK } = require("wkt-parser-helper");
 const base_app_url = process.env.BASE_APP_URL;
 
@@ -40,7 +39,8 @@ const controls = [
 
 const generate_location_id = function () {
   const version = "v" + p.version;
-  const time_utc = moment().utc().format('YYYY-MM-DDTHH-mm-ss.SSS') + 'Z';
+  // UTC with milliseconds, colons replaced by hyphens: 2026-12-07T11-01-53.123Z
+  const time_utc = new Date().toISOString().replace(/:/g, "-");
   const salt = Math.floor(Math.random() * 1000);
   const location_template = `geopick-${version}-${time_utc}-${salt}`;
   return location_template;
