@@ -81,8 +81,32 @@ div.info_box {
   float: right;
 }
 
-.ui-autocomplete {
-  z-index: 99999 !important;
+/* Place search results (init_place_search in map.js); no top/left, so the
+   list opens where it would sit in the flow: just below the input */
+#place_results {
+  position: absolute;
+  z-index: 99999;
+  max-width: 475px;
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 0 5px;
+  background: white;
+  border: 1px solid #c5c5c5;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#place_results li {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+#place_results li:hover {
+  background: #e8e8e8;
+}
+
+#place_results li.no-results {
+  cursor: default;
+  color: #777;
 }
 
 .button.is-primary {
@@ -743,3 +767,39 @@ div.info_box {
   }
  
 }
+
+/* Modal dialogs (src/dialog.js). Colours as in the former jquery-confirm types. */
+.gp-dialog {
+  width: 30%;
+  min-width: 280px;
+  border: none;
+  border-top: 7px solid;
+  border-radius: 5px;
+  padding: 15px 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.gp-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.gp-dialog-title {
+  font-size: 1.4em;
+  margin-bottom: 10px;
+}
+
+.gp-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.gp-dialog-error { border-top-color: #e74c3c; }
+.gp-dialog-error .gp-dialog-title i { color: #e74c3c; }
+.gp-dialog-warning { border-top-color: #f1c40f; }
+.gp-dialog-warning .gp-dialog-title i { color: #f1c40f; }
+.gp-dialog-success { border-top-color: #2ecc71; }
+.gp-dialog-success .gp-dialog-title i { color: #2ecc71; }
+.gp-dialog-info { border-top-color: #3498db; }
+.gp-dialog-info .gp-dialog-title i { color: #3498db; }

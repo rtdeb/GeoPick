@@ -90,29 +90,11 @@ module.exports = {
   ],
   module: {
     rules: [
-      { test: /\.css$/i, use: ["style-loader", "css-loader"] },
-      {
-        test: /\.yaml$/,
-        use: [
-          { loader: 'json-loader' },
-          { loader: 'yaml-loader', options:{ asJSON: true } }
-        ]
-      },
-      {
-        test: /\.scss$/,
-        use: [
-          MiniCssExtractPlugin.loader,
-          {
-            loader: "css-loader",
-          },
-          {
-            loader: "sass-loader",
-            options: {
-              sourceMap: true,
-            },
-          },
-        ],
-      },
+      { test: /\.css$/i, exclude: /mystyle\.css$/, use: ["style-loader", "css-loader"] },
+      // yaml-loader emits JSON; webpack 5 parses JSON modules itself
+      { test: /\.yaml$/, type: "json", use: [{ loader: "yaml-loader", options: { asJSON: true } }] },
+      // Extracted into css/mystyles.css, which the pages link, rather than injected by JS
+      { test: /mystyle\.css$/, use: [MiniCssExtractPlugin.loader, "css-loader"] },
       { test: /\.(png|svg|jpg|jpeg|gif)$/i, type: "asset/resource" },
     ],
   },

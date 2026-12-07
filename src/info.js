@@ -1,10 +1,8 @@
 // This script contains functionality related to the info side panel plus notification functions
 
 const $ = require("jquery");
-const ui = require("jquery-ui/ui/widgets/dialog");
-const jq_confirm = require("jquery-confirm");
+const { openDialog } = require("./dialog");
 const p = require("../package.json");
-const moment = require("moment");
 const { convertToWK } = require("wkt-parser-helper");
 const base_app_url = process.env.BASE_APP_URL;
 
@@ -40,7 +38,8 @@ const controls = [
 
 const generate_location_id = function () {
   const version = "v" + p.version;
-  const time_utc = moment().utc().format('YYYY-MM-DDTHH-mm-ss.SSS') + 'Z';
+  // UTC with milliseconds, colons replaced by hyphens: 2026-12-07T11-01-53.123Z
+  const time_utc = new Date().toISOString().replace(/:/g, "-");
   const salt = Math.floor(Math.random() * 1000);
   const location_template = `geopick-${version}-${time_utc}-${salt}`;
   return location_template;
@@ -170,21 +169,38 @@ const do_copy_data = function (yes_headers, yes_wkt) {
   var string_template = format_georef_data(georef_data);
 
   if (yes_headers) {
-    navigator.clipboard.writeText(headers.join("\t") + "\n" + string_template);
+    copy_text(headers.join("\t") + "\n" + string_template, "Data copied to clipboard!");
   } else {
-    navigator.clipboard.writeText(string_template);
+    copy_text(string_template, "Data copied to clipboard!");
   }
-  dialogSuccess("Data copied to clipboard!");
+};
+
+// Writes text to the clipboard and reports the outcome. Never throws.
+// navigator.clipboard exists only in a secure context (HTTPS or localhost),
+// and a write can also be refused, e.g. when the page does not have focus.
+const copy_text = function (text, success_message) {
+  if (!navigator.clipboard) {
+    dialogError(
+      "Could not copy to the clipboard: the browser allows it only over a secure connection (HTTPS)."
+    );
+    return;
+  }
+  navigator.clipboard
+    .writeText(text)
+    .then(function () {
+      dialogSuccess(success_message);
+    })
+    .catch(function (error) {
+      dialogError("Could not copy to the clipboard: " + error.message);
+    });
 };
 
 const copy_latest_search = function (latest_search) {
-  navigator.clipboard.writeText(latest_search);
-  dialogSuccess("Latest search copied to clipboard!");
+  copy_text(latest_search, "Latest search copied to clipboard!");
 };
 
 const copy_share_link = function (share_link) {
-  navigator.clipboard.writeText(share_link);
-  dialogSuccess("Share link copied to clipboard!");
+  copy_text(share_link, "Share link copied to clipboard!");
 };
 
 const show_api_centroid_data_wkt = function (parsed_json, wkt) {
@@ -263,104 +279,28 @@ const showShareLink = function (shareLink) {
 
 // Notification
 const dialogConfirm = function (message) {
-  $.confirm({
-    title: "Warning!",
-    content: message,
-    confirmButtonClass: "btn-warning",
-    boxWidth: "30%",
-    icon: "fa fa-warning",
-    useBootstrap: false,
-    keyboardEnabled: true,
-    type: "orange",
-    escapeKey: "cancel",
-    buttons: {
-      ok: {
-        keys: ["enter"],
-        action: function () {
-          set_share_link("");
-          set_location_id("");
-          enable_copy_button(false);
-          // enable_validate_button(true);
-        },
-      },
-      cancel: function () {},
-    },
+  const buttons = [["ok", "OK"], ["cancel", "Cancel"]];
+  openDialog("warning", "Warning!", message, buttons).then(function (answer) {
+    if (answer === "ok") {
+      set_share_link("");
+      set_location_id("");
+      enable_copy_button(false);
+    }
   });
 };
-const dialogError = function (message, cancel_time) {
-  $.confirm({
-    title: "Error!",
-    useBootstrap: false,
-    type: "red",
-    icon: "fa-solid fa-circle-exclamation",
-    boxWidth: "30%",
-    content: message,
-    buttons: {
-      ok: {
-        keys: ["enter"],
-        action: function () {
-          //   $.alert("action is canceled");
-        },
-      }
-    },
-  });
+// Closes itself after autoCloseMs, if given (the callers pass 3–10 s)
+const dialogError = function (message, autoCloseMs) {
+  openDialog("error", "Error!", message, [["ok", "OK"]], autoCloseMs);
 };
 const dialogWhatsNew = function (title, message) {
-  $.confirm({
-    title: title,
-    useBootstrap: false,
-    type: "blue",
-    icon: "fa-solid fa-globe",
-    boxWidth: "30%",
-    content: message,
-    animation: "scale",
-    animationSpeed: 1000,
-    buttons: {
-        ok: {
-          keys: ["enter"],
-        }
-      },
-    });
+  openDialog("info", title, message, [["ok", "OK"]]);
 };
 
 const dialogSuccess = function (message) {
-  $.confirm({
-    title: "Success!",
-    useBootstrap: false,
-    type: "green",
-    icon: "fa-solid fa-circle-check",
-    boxWidth: "30%",
-    content: message,
-    okButton: false,
-    autoClose: "ok|2000",    
-    buttons: {
-        ok: {
-          // isHidden: true,
-          keys: ["enter"],
-          action: function () {
-            //   $.alert("action is canceled");
-          },
-        }
-      },
-    });
+  openDialog("success", "Success!", message, [["ok", "OK"]], 2000);
 };
 const dialogWarning = function (message) {
-  $.confirm({
-    title: "Warning!",
-    useBootstrap: false,
-    type: "orange",
-    icon: "fa fa-warning",
-    boxWidth: "30%",
-    content: message,
-    buttons: {
-        ok: {
-          keys: ["enter"],
-          action: function () {
-            //   $.alert("action is canceled");
-          },
-        }
-      },
-  });
+  openDialog("warning", "Warning!", message, [["ok", "OK"]]);
 };
 
 clear_centroid_data();
