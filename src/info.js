@@ -1,8 +1,7 @@
 // This script contains functionality related to the info side panel plus notification functions
 
 const $ = require("jquery");
-const ui = require("jquery-ui/ui/widgets/dialog");
-const jq_confirm = require("jquery-confirm");
+const { openDialog } = require("./dialog");
 const p = require("../package.json");
 const { convertToWK } = require("wkt-parser-helper");
 const base_app_url = process.env.BASE_APP_URL;
@@ -263,104 +262,28 @@ const showShareLink = function (shareLink) {
 
 // Notification
 const dialogConfirm = function (message) {
-  $.confirm({
-    title: "Warning!",
-    content: message,
-    confirmButtonClass: "btn-warning",
-    boxWidth: "30%",
-    icon: "fa fa-warning",
-    useBootstrap: false,
-    keyboardEnabled: true,
-    type: "orange",
-    escapeKey: "cancel",
-    buttons: {
-      ok: {
-        keys: ["enter"],
-        action: function () {
-          set_share_link("");
-          set_location_id("");
-          enable_copy_button(false);
-          // enable_validate_button(true);
-        },
-      },
-      cancel: function () {},
-    },
+  const buttons = [["ok", "OK"], ["cancel", "Cancel"]];
+  openDialog("warning", "Warning!", message, buttons).then(function (answer) {
+    if (answer === "ok") {
+      set_share_link("");
+      set_location_id("");
+      enable_copy_button(false);
+    }
   });
 };
-const dialogError = function (message, cancel_time) {
-  $.confirm({
-    title: "Error!",
-    useBootstrap: false,
-    type: "red",
-    icon: "fa-solid fa-circle-exclamation",
-    boxWidth: "30%",
-    content: message,
-    buttons: {
-      ok: {
-        keys: ["enter"],
-        action: function () {
-          //   $.alert("action is canceled");
-        },
-      }
-    },
-  });
+// Closes itself after autoCloseMs, if given (the callers pass 3–10 s)
+const dialogError = function (message, autoCloseMs) {
+  openDialog("error", "Error!", message, [["ok", "OK"]], autoCloseMs);
 };
 const dialogWhatsNew = function (title, message) {
-  $.confirm({
-    title: title,
-    useBootstrap: false,
-    type: "blue",
-    icon: "fa-solid fa-globe",
-    boxWidth: "30%",
-    content: message,
-    animation: "scale",
-    animationSpeed: 1000,
-    buttons: {
-        ok: {
-          keys: ["enter"],
-        }
-      },
-    });
+  openDialog("info", title, message, [["ok", "OK"]]);
 };
 
 const dialogSuccess = function (message) {
-  $.confirm({
-    title: "Success!",
-    useBootstrap: false,
-    type: "green",
-    icon: "fa-solid fa-circle-check",
-    boxWidth: "30%",
-    content: message,
-    okButton: false,
-    autoClose: "ok|2000",    
-    buttons: {
-        ok: {
-          // isHidden: true,
-          keys: ["enter"],
-          action: function () {
-            //   $.alert("action is canceled");
-          },
-        }
-      },
-    });
+  openDialog("success", "Success!", message, [["ok", "OK"]], 2000);
 };
 const dialogWarning = function (message) {
-  $.confirm({
-    title: "Warning!",
-    useBootstrap: false,
-    type: "orange",
-    icon: "fa fa-warning",
-    boxWidth: "30%",
-    content: message,
-    buttons: {
-        ok: {
-          keys: ["enter"],
-          action: function () {
-            //   $.alert("action is canceled");
-          },
-        }
-      },
-  });
+  openDialog("warning", "Warning!", message, [["ok", "OK"]]);
 };
 
 clear_centroid_data();

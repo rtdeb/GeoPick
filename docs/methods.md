@@ -76,7 +76,7 @@ Supported geometry types:
 | Point (with or without a radius) | browser only (`src/map.js`) | the point and the radius the user gives; nothing is computed |
 | LineString, MultiLineString | API | point-radius computed |
 | Polygon, MultiPolygon | API | point-radius computed |
-| MultiPoint, GeometryCollection, polygons with holes | — | rejected by the web interface (`src/map.js:156-159`) |
+| MultiPoint, GeometryCollection, polygons with holes | — | rejected by the web interface (`src/map.js:155-158`) |
 
 The algorithm is written for **one feature**. How it behaves when several features are
 sent together is not defined (see [Open points](#open-points)).
@@ -184,14 +184,14 @@ treating lines the same way is GeoPick's reading.
 
 `POST /v1/georeference-dwc` (`app.py:199-259`) returns the Darwin Core terms below, and
 the web interface copies the same terms to the clipboard as tab-separated text
-(`src/info.js:13-31, 105-155`). Definitions are those of GBP §5.1 unless noted.
+(`src/info.js:12-30, 104-154`). Definitions are those of GBP §5.1 unless noted.
 
 | Term | Value in GeoPick | Notes |
 |---|---|---|
-| `locationID` | `geopick-…` identifier built from the version, a UTC timestamp and a random number | `app.py:66-69`, `src/info.js:41-47` |
+| `locationID` | `geopick-…` identifier built from the version, a UTC timestamp and a random number | `app.py:66-69`, `src/info.js:40-46` |
 | `locality` | as entered by the user | |
 | `decimalLatitude`, `decimalLongitude` | corrected center, EPSG:4326, rounded to 7 decimals | |
-| `geodeticDatum` | `EPSG:4326` | GBP §2.5 recommends an EPSG code. The clipboard text writes it in lower case (`src/info.js:106`) |
+| `geodeticDatum` | `EPSG:4326` | GBP §2.5 recommends an EPSG code. The clipboard text writes it in lower case (`src/info.js:105`) |
 | `coordinateUncertaintyInMeters` | the geographic radial (QRG §1.5) | rounding: see above |
 | `coordinatePrecision` | `0.0000001` | precision of the output coordinates (7 decimals; GBP §5.1) |
 | `pointRadiusSpatialFit` | see [Spatial fit](#spatial-fit) | |
@@ -200,7 +200,7 @@ the web interface copies the same terms to the clipboard as tab-separated text
 | `footprintSpatialFit` | `1` for polygons (the footprint is the feature itself); empty for lines and points | |
 | `georeferencedBy` | as entered by the user | |
 | `georeferencedDate` | UTC time of the request (API) or of the copy (web) | |
-| `georeferenceProtocol` | `Georeferencing Quick Reference Guide (Zermoglio et al. 2020, https://doi.org/10.35035/e09p-h128)` | hard-coded twice (`app.py:249`, `src/info.js:106,149-150`); QRG §1.5 asks for this citation when its protocol is used unaltered |
+| `georeferenceProtocol` | `Georeferencing Quick Reference Guide (Zermoglio et al. 2020, https://doi.org/10.35035/e09p-h128)` | hard-coded twice (`app.py:249`, `src/info.js:105,148-149`); QRG §1.5 asks for this citation when its protocol is used unaltered |
 | `georeferenceSources` | `GeoPick v.<version>` | |
 | `georeferenceRemarks` | as entered by the user | |
 
