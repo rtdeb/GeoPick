@@ -52,7 +52,7 @@ users on the API docs page (`src/api_docs.html`, generated from `src/swagger-con
 Leaflet (map and drawing, with `leaflet-draw`), jQuery and jQuery UI (panels, dialogs,
 autocomplete), and a few helpers: `wkt-parser-helper` (WKT ↔ GeoJSON), `@turf/turf`
 (building multi-geometries), `joi` (URL parameter validation), `moment` (timestamps).
-Dependencies are in `package.json`.
+Dependencies are declared in `package.json` and locked in `package-lock.json` (install with `npm ci`).
 
 | File | Role |
 |---|---|

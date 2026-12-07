@@ -166,8 +166,10 @@ You can change the port by modifying the *webpack.dev.js* file before executing 
 
 From GeoPick's root directory, in a new terminal (the API server keeps running in the other one), do:
 
-> npm install  
+> npm ci  
 > npm run start  
+
+`npm ci` installs the exact versions recorded in `package-lock.json`. Use `npm install` only to add or update a dependency, and commit the updated `package-lock.json` with it.
 
 Once done, you can access the application at `http://localhost:8085`, or at the web server address where you deployed the application.
 
