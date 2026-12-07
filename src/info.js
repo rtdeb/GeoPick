@@ -169,21 +169,38 @@ const do_copy_data = function (yes_headers, yes_wkt) {
   var string_template = format_georef_data(georef_data);
 
   if (yes_headers) {
-    navigator.clipboard.writeText(headers.join("\t") + "\n" + string_template);
+    copy_text(headers.join("\t") + "\n" + string_template, "Data copied to clipboard!");
   } else {
-    navigator.clipboard.writeText(string_template);
+    copy_text(string_template, "Data copied to clipboard!");
   }
-  dialogSuccess("Data copied to clipboard!");
+};
+
+// Writes text to the clipboard and reports the outcome. Never throws.
+// navigator.clipboard exists only in a secure context (HTTPS or localhost),
+// and a write can also be refused, e.g. when the page does not have focus.
+const copy_text = function (text, success_message) {
+  if (!navigator.clipboard) {
+    dialogError(
+      "Could not copy to the clipboard: the browser allows it only over a secure connection (HTTPS)."
+    );
+    return;
+  }
+  navigator.clipboard
+    .writeText(text)
+    .then(function () {
+      dialogSuccess(success_message);
+    })
+    .catch(function (error) {
+      dialogError("Could not copy to the clipboard: " + error.message);
+    });
 };
 
 const copy_latest_search = function (latest_search) {
-  navigator.clipboard.writeText(latest_search);
-  dialogSuccess("Latest search copied to clipboard!");
+  copy_text(latest_search, "Latest search copied to clipboard!");
 };
 
 const copy_share_link = function (share_link) {
-  navigator.clipboard.writeText(share_link);
-  dialogSuccess("Share link copied to clipboard!");
+  copy_text(share_link, "Share link copied to clipboard!");
 };
 
 const show_api_centroid_data_wkt = function (parsed_json, wkt) {

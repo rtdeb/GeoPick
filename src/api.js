@@ -199,19 +199,23 @@ const write_share = function(share_data, locationid, map, withHeaders){
     }
     map.spin(true);
     fetch( api_base_url + 'georeference', fetchdata)
-    .then(function(response){        
-        return response.json();        
+    .then(function(response){
+        // fetch resolves on any HTTP reply; only a 2xx means it was stored
+        if(!response.ok){
+            throw new Error('the server replied ' + response.status + ' ' + response.statusText);
+        }
     })
-    .then(function(data){        
-        map.spin(false);                
+    // Two handlers rather than then + catch, so that a copy problem is never
+    // taken for a failed save: the location ID stays once it is stored.
+    .then(function(){
+        map.spin(false);
         info.do_copy_data(withHeaders, true);
-    })
-    .catch(function(error){
+    }, function(error){
         map.spin(false);
         info.set_location_id('');
         info.set_share_link('');
-        info.dialogError(error, 5000);        
-    });        
+        info.dialogError('Could not store the georeference: ' + error.message, 5000);
+    });
 }
 
 const load_api_data = function(site_layer, mbc_layer, centroid_layer, map){
