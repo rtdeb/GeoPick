@@ -64,7 +64,7 @@ Dependencies are in `package.json`.
 | `src/swagger.js`, `src/swagger-config.yaml` | The API docs page (Swagger UI). |
 | `src/index.html` | Main page template. |
 | `src/about.html`, `src/help.html`, `src/changelog.html`, `src/api_docs.html` | Static pages. |
-| `src/index.css`, `src/mystyle.scss`, images | Styles and images. |
+| `src/index.css`, `src/mystyle.css`, images | Styles and images. |
 
 `map.js` keeps the geometries in four Leaflet layers:
 
