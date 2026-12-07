@@ -172,50 +172,5 @@ Once done, you can access the application at `http://localhost:8085`, or at the 
 <hr>
 
 ### Changelog
-#### Version 2.1.1
-- Switched base layers from Bing Maps to Esri World Imagery
-
-#### Version 2.1.0
-- Front-end code refactoring
-- API Documentation 
-  
-#### Version 2.0.0
-- Added new compulsory Darwin Core field _locality_.  
-- Added new automatically assigned Darwin Core field _locationID_.  
-- Replaced the _toastr_ javascript library for notifications for the _jquery-confirm JQuery plugin_.  
-- Added new button _Validate_ for validation of georeferences before sharing or exporting.  
-- Added georeference sharing functionality.  
-- Added PostgreSQL back-end database, which can store georeferences in GeoJSON format for sharing via the applications API.  
-- Added fields _locationID_ and _locality_ to the exported Darwin Core format.  
-
-#### Version 1.1.1
-- Restored progress wheel.  
-
-#### Version 1.1.0
-- API converted to Python, performance improved.  
-  
-#### Version 1.0.4
-- Corrected misplacement of warning message box when copying data if the WKT text is too large.
-- Changed github address in about.html.
-  
-#### Version 1.0.3
-- Documented new shortcuts in Help.
-- Solved regression misplacing WKT and Delete dialog boxes.
-
-#### Version 1.0.2
-- Changed language in html file form 'es' to 'en' to prevent browsers from prompting to translate from spanish.
-- Search box now keeps the latest search and this can be copied to the clipboard.
-  
-#### Version 1.0.1
-> Bing Maps layers
-  
-#### Version 1.0.0
-First released version
-> Point-radius and shape georeferencing methods  
-> On-screen digitizing and editing of points, lines and polygons  
-> Search and capture geometries from Nominatim (OpenStreetMap Data API)  
-> Calculation of smallest enclosing circle (uncertainty) and corrected center  
-> Well-Known Text import  
-> Data export in Darwin Core format via clipboard  
-> Screen responsiveness to different resolutions  
-
+See the [changelog](https://geopick.gbif.org/changelog.html) in the application
+(source: `src/changelog.html`).
