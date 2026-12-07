@@ -310,25 +310,7 @@ const dialogWhatsNew = function (title, message) {
 };
 
 const dialogSuccess = function (message) {
-  $.confirm({
-    title: "Success!",
-    useBootstrap: false,
-    type: "green",
-    icon: "fa-solid fa-circle-check",
-    boxWidth: "30%",
-    content: message,
-    okButton: false,
-    autoClose: "ok|2000",    
-    buttons: {
-        ok: {
-          // isHidden: true,
-          keys: ["enter"],
-          action: function () {
-            //   $.alert("action is canceled");
-          },
-        }
-      },
-    });
+  openDialog("success", "Success!", message, [["ok", "OK"]], 2000);
 };
 const dialogWarning = function (message) {
   openDialog("warning", "Warning!", message, [["ok", "OK"]]);
