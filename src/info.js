@@ -263,28 +263,13 @@ const showShareLink = function (shareLink) {
 
 // Notification
 const dialogConfirm = function (message) {
-  $.confirm({
-    title: "Warning!",
-    content: message,
-    confirmButtonClass: "btn-warning",
-    boxWidth: "30%",
-    icon: "fa fa-warning",
-    useBootstrap: false,
-    keyboardEnabled: true,
-    type: "orange",
-    escapeKey: "cancel",
-    buttons: {
-      ok: {
-        keys: ["enter"],
-        action: function () {
-          set_share_link("");
-          set_location_id("");
-          enable_copy_button(false);
-          // enable_validate_button(true);
-        },
-      },
-      cancel: function () {},
-    },
+  const buttons = [["ok", "OK"], ["cancel", "Cancel"]];
+  openDialog("warning", "Warning!", message, buttons).then(function (answer) {
+    if (answer === "ok") {
+      set_share_link("");
+      set_location_id("");
+      enable_copy_button(false);
+    }
   });
 };
 // Closes itself after autoCloseMs, if given (the callers pass 3–10 s)
