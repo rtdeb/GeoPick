@@ -49,22 +49,24 @@ users on the API docs page (`src/api_docs.html`, generated from `src/swagger-con
 
 ## Front end
 
-Leaflet (map and drawing, with `leaflet-draw`), jQuery and jQuery UI (panels, dialogs,
-autocomplete), and a few helpers: `wkt-parser-helper` (WKT ↔ GeoJSON), `@turf/turf`
-(building multi-geometries), `joi` (URL parameter validation).
+Leaflet (map and drawing, with `leaflet-draw`), jQuery (panels, requests), the
+browser's native `<dialog>` element for messages, and a few helpers:
+`wkt-parser-helper` (WKT ↔ GeoJSON), `@turf/turf` (building multi-geometries), `joi`
+(URL parameter validation).
 Dependencies are declared in `package.json` and locked in `package-lock.json` (install with `npm ci`).
 
 | File | Role |
 |---|---|
 | `src/map.js` | Entry point of the main page. Creates the map, base layers and drawing controls; handles every way of entering a locality (drawing, Nominatim search, WKT, keyboard, URL parameters); the copy and share buttons. |
 | `src/api.js` | All calls to the GeoPick API (`fetch`), and the parsing of their responses. |
-| `src/info.js` | The info panel: shows the result, builds the Darwin Core record, copies it to the clipboard; dialogs. |
+| `src/info.js` | The info panel: shows the result, builds the Darwin Core record, copies it to the clipboard; the message wrappers (`dialogError`, `dialogConfirm`, …). |
+| `src/dialog.js` | Modal messages and confirmations on the native `<dialog>` element (`openDialog`). |
 | `src/urlparams.js` | Validates the URL parameters `?lat=&lon=&unc=` (show a point-radius) and `?locationid=` (open a shared georeference). |
 | `src/cookies.js` | Shows the "what's new" dialog once per browser (cookie `GeoPick_v2.0.0_hasBeenVisited`). |
 | `src/swagger.js`, `src/swagger-config.yaml` | The API docs page (Swagger UI). |
 | `src/index.html` | Main page template. |
 | `src/about.html`, `src/help.html`, `src/changelog.html`, `src/api_docs.html` | Static pages. |
-| `src/index.css`, `src/mystyle.css`, images | Styles and images. |
+| `src/index.css`, images | Styles and images. `src/mystyle.css` is empty but still built into `css/mystyles.css`, which the pages link. |
 
 `map.js` keeps the geometries in four Leaflet layers:
 
@@ -75,8 +77,11 @@ Dependencies are declared in `package.json` and locked in `package-lock.json` (i
 
 **External services used by the browser** (no GeoPick server in between):
 
-- base maps: OpenStreetMap tiles (`map.js:248`) and Esri World Imagery (`map.js:255`);
-- place search: Nominatim (`map.js:206`), which returns GeoJSON geometries;
+- base maps: OpenStreetMap tiles (`map.js:270`) and Esri World Imagery (`map.js:277`);
+- place search: Nominatim (`map.js:256`), which returns GeoJSON geometries. It is
+  queried once when the user presses Enter, not while typing: the
+  [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)
+  forbids search-as-you-type on the public API;
 - usage statistics: Matomo, a tracking snippet in each HTML page.
 
 ## Back end
@@ -129,38 +134,38 @@ through `/v1/sec` stores nothing.
 
 ### (a) Georeferencing in the web application
 
-1. The user draws a polygon or line (`map.js:368`), imports a Nominatim result
-   (`map.js:80`) or pastes WKT (`map.js:150`).
+1. The user draws a polygon or line (`map.js:390`), imports a Nominatim result
+   (`map.js:79`) or pastes WKT (`map.js:149`).
 2. If the layer holds more than one feature, `api.js` combines them into a
-   `MultiPolygon` or `MultiLineString` with turf (`api.js:86`, `api.js:228`).
-3. The front end sends the GeoJSON to `POST /v1/sec` (`api.js:101`, `api.js:242`).
+   `MultiPolygon` or `MultiLineString` with turf (`api.js:85`, `api.js:227`).
+3. The front end sends the GeoJSON to `POST /v1/sec` (`api.js:100`, `api.js:241`).
 4. `app.py` reads it into a GeoSeries in EPSG:4326 and calls `geopick.py`, which returns
    the corrected center, radial, circle and spatial fit.
 5. The front end draws the circle and corrected center and fills the info panel
-   (`info.js:202`).
+   (`info.js:201`).
 
 **Points and circles do not go to the API.** A circle drawn on the map
-(`map.js:368`), a point and uncertainty typed in (`map.js:188`), a WKT `POINT`
-(`map.js:150`) or the URL parameters `?lat=&lon=&unc=` are shown as a circle by Leaflet
+(`map.js:390`), a point and uncertainty typed in (`map.js:187`), a WKT `POINT`
+(`map.js:149`) or the URL parameters `?lat=&lon=&unc=` are shown as a circle by Leaflet
 and copied to the info panel as given.
 
 ### (b) Copying and sharing
 
-1. The user fills in `locality` and `georeferencedBy` and validates (`map.js:686`).
-2. On copy or share (`map.js:739`), if the georeference has no `locationID` yet, the
+1. The user fills in `locality` and `georeferencedBy` and validates (`map.js:708`).
+2. On copy or share (`map.js:761`), if the georeference has no `locationID` yet, the
    front end:
-   - creates one, `geopick-v<version>-<UTC time>-<random 0–999>` (`info.js:41`);
+   - creates one, `geopick-v<version>-<UTC time>-<random 0–999>` (`info.js:40`);
    - builds the share link, `<site origin>/<BASE_APP_URL>?locationid=<locationID>`
-     (`info.js:53`);
-   - builds the Darwin Core record (`info.js:110`), adds the circle as
-     `sec_representation`, and stores it with `POST /v1/georeference` (`api.js:193`).
+     (`info.js:52`);
+   - builds the Darwin Core record (`info.js:109`), adds the circle as
+     `sec_representation`, and stores it with `POST /v1/georeference` (`api.js:192`).
 3. The record is copied to the clipboard as a tab-separated row, with or without a
-   header row (`info.js:105`, `info.js:163`).
+   header row (`info.js:104`, `info.js:162`).
 
 ### (c) Opening a share link
 
 `?locationid=<id>` makes the front end call `GET /v1/georeferences/<id>`
-(`api.js:131`) and redraw the stored footprint, circle and corrected center, and the
+(`api.js:130`) and redraw the stored footprint, circle and corrected center, and the
 text fields. If no circle was stored (a point-radius entered directly), the circle is
 rebuilt from the coordinates and `coordinateUncertaintyInMeters`.
 
@@ -183,9 +188,9 @@ template. Values are read at two different times:
 
 | Key | Read by | Purpose |
 |---|---|---|
-| `API_URL` | front end (build) | Base URL of the API (`api.js:9`, `swagger.js:5`). |
+| `API_URL` | front end (build) | Base URL of the API (`api.js:8`, `swagger.js:5`). |
 | `BASE_APP_URL` | front end (build) | Path of the application under its host, used in share links. Not in `.env_example`. |
-| `BING_API_KEY` | front end (build) | Read (`map.js:30`) but no longer used: Bing layers were replaced by Esri. |
+| `BING_API_KEY` | front end (build) | Read (`map.js:29`) but no longer used: Bing layers were replaced by Esri. |
 | `SQLALCHEMY_DATABASE_URI` | API | Database connection. |
 | `SECRET` | API | Key that signs JWT tokens. |
 | `USERNAME`, `PASSWORD` | API, CLI | Superuser created by `flask create_superuser`. |
@@ -220,7 +225,7 @@ Facts found in the code, recorded here so that they are not mistaken for intende
 behaviour. None has been changed.
 
 - **The Darwin Core record is assembled in two places**: in the browser
-  (`info.js:110`) for the web application, and in `app.py:234` for `georeference-dwc`.
+  (`info.js:109`) for the web application, and in `app.py:234` for `georeference-dwc`.
   The two differ:
   - `locationID` prefix: `geopick-v2.1.1-…` (browser) vs `geopick-api-1-…` (API);
   - `shareLink`: built from the browser's address and `BASE_APP_URL` vs from
