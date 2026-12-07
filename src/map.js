@@ -20,7 +20,6 @@ require("leaflet.coordinates/dist/Leaflet.Coordinates-0.1.5.css");
 require("leaflet-bing-layer");
 require("./index.css");
 require("./mystyle.css");
-require("jquery-ui/ui/widgets/autocomplete");
 
 const { parseFromWK } = require("wkt-parser-helper");
 const info = require("./info");
@@ -199,48 +198,71 @@ const process_point_kb_box = function () {
   $("#controlKeyboard").hide();
 };
 
-const init_autocomplete = function (map, input_id, nominatim_layer) {
-  $("#" + input_id).autocomplete({
-    source: function (request, response) {
-      $.ajax({
-        url: "https://nominatim.openstreetmap.org/search",
-        data: {
-          q: request.term,
-          format: "geojson",
-          polygon_geojson: 1,
-        },
-        success: function (data) {
-          var results = $.map(data.features, function (item) {
-            return item;
-          });
-          response(results);
-        },
+// Searches Nominatim when the user presses Enter, not while typing: the
+// Nominatim usage policy forbids search-as-you-type on its public API
+// (https://operations.osmfoundation.org/policies/nominatim/).
+const init_place_search = function (map, input_id, nominatim_layer) {
+  const input = document.getElementById(input_id);
+  const results = document.createElement("ul");
+  results.id = "place_results";
+  results.hidden = true;
+  input.after(results);
+
+  const select_place = function (feature) {
+    const sw = [feature.bbox[1], feature.bbox[0]];
+    const ne = [feature.bbox[3], feature.bbox[2]];
+    map.fitBounds([ne, sw]);
+    nominatim_layer.clearLayers();
+    nominatim_layer.addData(feature.geometry);
+    const name = feature.properties.display_name;
+    $("#latest_search_hidden").val(name);
+    if (name.length > 32) {
+      $("#latest_search").text(name.substr(0, 32) + " ...");
+    } else {
+      $("#latest_search").text(name);
+    }
+    info.clear_centroid_data();
+  };
+
+  const show_results = function (features) {
+    results.replaceChildren();
+    if (features.length === 0) {
+      const item = document.createElement("li");
+      item.className = "no-results";
+      item.textContent = "No results";
+      results.append(item);
+    }
+    for (const feature of features) {
+      const item = document.createElement("li");
+      item.textContent = feature.properties.display_name;
+      item.addEventListener("click", function () {
+        results.hidden = true;
+        select_place(feature);
       });
-    },
-    minLength: 2,
-    select: function (event, ui) {
-      const sw = [ui.item.bbox[1], ui.item.bbox[0]];
-      const ne = [ui.item.bbox[3], ui.item.bbox[2]];
-      map.fitBounds([ne, sw]);
-      nominatim_layer.clearLayers();
-      nominatim_layer.addData(ui.item.geometry);
-      $("#latest_search_hidden").val(ui.item.properties.display_name);
-      if (ui.item.properties.display_name.length > 32) {
-        $("#latest_search").text(
-          ui.item.properties.display_name.substr(0, 32) + " ..."
-        );
-      } else {
-        $("#latest_search").text(ui.item.properties.display_name);
-      }
-      info.clear_centroid_data();
-    },
-    create: function () {
-      $(this).data("ui-autocomplete")._renderItem = function (ul, item) {
-        return $("<li>")
-          .append("<a>" + item.properties.display_name + "</a>")
-          .appendTo(ul);
-      };
-    },
+      results.append(item);
+    }
+    results.hidden = false;
+  };
+
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      results.hidden = true;
+      return;
+    }
+    if (event.key !== "Enter" || input.value.trim().length < 2) {
+      return;
+    }
+    $.ajax({
+      url: "https://nominatim.openstreetmap.org/search",
+      data: {
+        q: input.value.trim(),
+        format: "geojson",
+        polygon_geojson: 1,
+      },
+      success: function (data) {
+        show_results(data.features);
+      },
+    });
   });
 };
 
@@ -515,7 +537,7 @@ const resetDrawControls = function () {
 };
 
 // Nominatim handling
-init_autocomplete(map, "place_search", nominatim_layer);
+init_place_search(map, "place_search", nominatim_layer);
 
 $("#importNominatim").on("click", function () {
   importNominatim();

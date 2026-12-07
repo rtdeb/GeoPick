@@ -81,8 +81,32 @@ div.info_box {
   float: right;
 }
 
-.ui-autocomplete {
-  z-index: 99999 !important;
+/* Place search results (init_place_search in map.js); no top/left, so the
+   list opens where it would sit in the flow: just below the input */
+#place_results {
+  position: absolute;
+  z-index: 99999;
+  max-width: 475px;
+  max-height: 300px;
+  overflow-y: auto;
+  margin: 0 5px;
+  background: white;
+  border: 1px solid #c5c5c5;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#place_results li {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+#place_results li:hover {
+  background: #e8e8e8;
+}
+
+#place_results li.no-results {
+  cursor: default;
+  color: #777;
 }
 
 .button.is-primary {
