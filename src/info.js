@@ -287,23 +287,9 @@ const dialogConfirm = function (message) {
     },
   });
 };
-const dialogError = function (message, cancel_time) {
-  $.confirm({
-    title: "Error!",
-    useBootstrap: false,
-    type: "red",
-    icon: "fa-solid fa-circle-exclamation",
-    boxWidth: "30%",
-    content: message,
-    buttons: {
-      ok: {
-        keys: ["enter"],
-        action: function () {
-          //   $.alert("action is canceled");
-        },
-      }
-    },
-  });
+// Closes itself after autoCloseMs, if given (the callers pass 3–10 s)
+const dialogError = function (message, autoCloseMs) {
+  openDialog("error", "Error!", message, [["ok", "OK"]], autoCloseMs);
 };
 const dialogWhatsNew = function (title, message) {
   $.confirm({
