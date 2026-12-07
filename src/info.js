@@ -2,6 +2,7 @@
 
 const $ = require("jquery");
 const jq_confirm = require("jquery-confirm");
+const { openDialog } = require("./dialog");
 const p = require("../package.json");
 const { convertToWK } = require("wkt-parser-helper");
 const base_app_url = process.env.BASE_APP_URL;
@@ -344,22 +345,7 @@ const dialogSuccess = function (message) {
     });
 };
 const dialogWarning = function (message) {
-  $.confirm({
-    title: "Warning!",
-    useBootstrap: false,
-    type: "orange",
-    icon: "fa fa-warning",
-    boxWidth: "30%",
-    content: message,
-    buttons: {
-        ok: {
-          keys: ["enter"],
-          action: function () {
-            //   $.alert("action is canceled");
-          },
-        }
-      },
-  });
+  openDialog("warning", "Warning!", message, [["ok", "OK"]]);
 };
 
 clear_centroid_data();
