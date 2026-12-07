@@ -52,7 +52,7 @@ users on the API docs page (`src/api_docs.html`, generated from `src/swagger-con
 Leaflet (map and drawing, with `leaflet-draw`), jQuery and jQuery UI (panels, dialogs,
 autocomplete), and a few helpers: `wkt-parser-helper` (WKT ↔ GeoJSON), `@turf/turf`
 (building multi-geometries), `joi` (URL parameter validation), `moment` (timestamps).
-Dependencies are in `package.json`.
+Dependencies are declared in `package.json` and locked in `package-lock.json` (install with `npm ci`).
 
 | File | Role |
 |---|---|
@@ -64,7 +64,7 @@ Dependencies are in `package.json`.
 | `src/swagger.js`, `src/swagger-config.yaml` | The API docs page (Swagger UI). |
 | `src/index.html` | Main page template. |
 | `src/about.html`, `src/help.html`, `src/changelog.html`, `src/api_docs.html` | Static pages. |
-| `src/index.css`, `src/mystyle.scss`, images | Styles and images. |
+| `src/index.css`, `src/mystyle.css`, images | Styles and images. |
 
 `map.js` keeps the geometries in four Leaflet layers:
 
@@ -196,9 +196,10 @@ template. Values are read at two different times:
 
 ## Build, tests and deployment
 
-- **Front end:** `npm run build` (`webpack.prod.js`) writes `dist/`; `npm start`
-  (`webpack.dev.js`) serves it at `http://localhost:8085` for development. Entry points
-  and pages are listed in `webpack.common.js`.
+- **Front end:** built with Node.js 26 (`.nvmrc`; `engines` in `package.json`).
+  `npm run build` (`webpack.prod.js`) writes `dist/`; `npm start` (`webpack.dev.js`)
+  serves it at `http://localhost:8085` for development. Entry points and pages are listed
+  in `webpack.common.js`.
 - **API:** the `Dockerfile` builds the API only (Python 3.11). On start it runs
   `flask db upgrade` and `flask create_superuser`, then serves `app.py` with uWSGI on port
   8000 (4 processes, 2 threads). Its `test` stage builds a test database and runs
