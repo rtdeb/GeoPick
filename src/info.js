@@ -292,21 +292,7 @@ const dialogError = function (message, autoCloseMs) {
   openDialog("error", "Error!", message, [["ok", "OK"]], autoCloseMs);
 };
 const dialogWhatsNew = function (title, message) {
-  $.confirm({
-    title: title,
-    useBootstrap: false,
-    type: "blue",
-    icon: "fa-solid fa-globe",
-    boxWidth: "30%",
-    content: message,
-    animation: "scale",
-    animationSpeed: 1000,
-    buttons: {
-        ok: {
-          keys: ["enter"],
-        }
-      },
-    });
+  openDialog("info", title, message, [["ok", "OK"]]);
 };
 
 const dialogSuccess = function (message) {
