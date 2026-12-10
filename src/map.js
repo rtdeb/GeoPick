@@ -730,8 +730,6 @@ $("#validate_georeference").on("click", function () {
   if (validateInfoBox()) {
     info.enable_copy_button(true);
     // info.enable_validate_button(false);
-  } else {
-    console.log(info.generate_location_id());
   }
 });
 
