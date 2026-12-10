@@ -152,7 +152,7 @@ const process_wkt_box = function () {
     $("#infoDivBox").show();
     $("#errorWKT").val("ERROR: Malformed WKT. Please check and try again.");
   } else if (geojson.type == "MultiPoint") {
-    alert(
+    info.dialogError(
       "MULTIPOINT, MULTIPOLYGON with holes, and GEOMETRYCOLLECTION types are not supported."
     );
   } else {
