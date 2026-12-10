@@ -19,7 +19,6 @@ require("leaflet-draw/dist/leaflet.draw.css");
 require("leaflet.coordinates/dist/Leaflet.Coordinates-0.1.5.css");
 require("leaflet-bing-layer");
 require("./index.css");
-require("./mystyle.css");
 
 const { parseFromWK } = require("wkt-parser-helper");
 const info = require("./info");

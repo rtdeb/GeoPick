@@ -66,7 +66,7 @@ Dependencies are declared in `package.json` and locked in `package-lock.json` (i
 | `src/swagger.js`, `src/swagger-config.yaml` | The API docs page (Swagger UI). |
 | `src/index.html` | Main page template. |
 | `src/about.html`, `src/help.html`, `src/changelog.html`, `src/api_docs.html` | Static pages. |
-| `src/index.css`, images | Styles and images. `src/mystyle.css` is empty but still built into `css/mystyles.css`, which the pages link. |
+| `src/index.css`, images | Styles and images. |
 
 `map.js` keeps the geometries in four Leaflet layers:
 
