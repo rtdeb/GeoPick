@@ -61,7 +61,7 @@ const set_share_link = function (locationid) {
 };
 
 const empty_controls = function () {
-  for (c in controls) {
+  for (const c in controls) {
     if (
       $("#" + controls[c])
         .val()
@@ -204,7 +204,7 @@ const copy_share_link = function (share_link) {
 };
 
 const show_api_centroid_data_wkt = function (parsed_json, wkt) {
-  geometry = parsed_json.centroid.geometry.features[0].geometry;
+  const geometry = parsed_json.centroid.geometry.features[0].geometry;
   $("#centroid_x").val(geometry.coordinates[0].toFixed(7));
   $("#centroid_y").val(geometry.coordinates[1].toFixed(7));
 
@@ -216,7 +216,7 @@ const show_api_centroid_data_wkt = function (parsed_json, wkt) {
 };
 
 const show_api_centroid_data = function (parsed_json, geom) {
-  geometry = parsed_json.centroid.geometry.features[0].geometry;
+  const geometry = parsed_json.centroid.geometry.features[0].geometry;
   $("#centroid_x").val(geometry.coordinates[0].toFixed(7));
   $("#centroid_y").val(geometry.coordinates[1].toFixed(7));
 
@@ -257,7 +257,7 @@ const show_api_centroid_data = function (parsed_json, geom) {
 const presentConfirmResetValidation = function (event) {
   if ($("#location_id").val() != "") {
     event.preventDefault();
-    message =
+    const message =
       "You are about to change either the 'Locality', 'Georeferenced by' or 'Georeference remarks' on a georeference that has already been validated. If you continue, you will have to validate again the record and it will be considered a different georeference. Do you want to continue?";
     dialogConfirm(message);
   }

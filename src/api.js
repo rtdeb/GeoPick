@@ -168,7 +168,7 @@ const load_share = function(locationid, site_layer, mbc_layer, centroid_layer, m
             const long = parseFloat(parsed_json.centroid.geometry.features[0].geometry.coordinates[1]);
             const lat = parseFloat(parsed_json.centroid.geometry.features[0].geometry.coordinates[0]);
             const radius = parseFloat(parsed_json.uncertainty);
-            circle = L.circle([long, lat], radius, {
+            const circle = L.circle([long, lat], radius, {
                 color: "blue",
                 fillColor: "blue",
             });
