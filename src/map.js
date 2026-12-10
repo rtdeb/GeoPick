@@ -19,7 +19,6 @@ require("leaflet-draw/dist/leaflet.draw.css");
 require("leaflet.coordinates/dist/Leaflet.Coordinates-0.1.5.css");
 require("leaflet-bing-layer");
 require("./index.css");
-require("./mystyle.css");
 
 const { parseFromWK } = require("wkt-parser-helper");
 const info = require("./info");
@@ -78,15 +77,15 @@ for (i = 0; i < coll.length; i++) {
 // FUNCTIONS ===================================================================== //
 const importNominatim = function () {
   if (nominatim_layer.toGeoJSON().features.length == 0) {
-    message = "Nothing to import! Please select a location.";
+    const message = "Nothing to import! Please select a location.";
     info.dialogError(message, 3000);
   } else {
-    type = nominatim_layer.toGeoJSON().features[0].geometry.type;
+    const type = nominatim_layer.toGeoJSON().features[0].geometry.type;
     if (type == "Point") {
       hideLineDrawControl();
       hidePolyDrawControl();
       hideCircleDrawControl();
-      coordinates =
+      const coordinates =
         nominatim_layer.toGeoJSON().features[0].geometry.coordinates;
       addPointCircleToMap(coordinates[1], coordinates[0], null);
       //   $("#uncertaintyBox").show();
@@ -121,7 +120,7 @@ const addPointCircleToMap = function (lat, long, radius) {
   centroid_layer.clearLayers();
   mbc_layer.clearLayers();
   nominatim_layer.clearLayers();
-  circle = L.circle([lat, long], radius, {
+  const circle = L.circle([lat, long], radius, {
     color: "blue",
     fillColor: "blue",
   });
@@ -142,18 +141,18 @@ const addPointCircleToMap = function (lat, long, radius) {
   setVisibleAreaAroundCircle(circle);
 };
 
-setVisibleAreaAroundCircle = function (circle) {
+const setVisibleAreaAroundCircle = function (circle) {
   map.fitBounds(circle.getBounds());
 };
 
 const process_wkt_box = function () {
   wkt = $("#textareaWKT").val();
-  geojson = parseFromWK(wkt);
+  const geojson = parseFromWK(wkt);
   if (geojson === null) {
     $("#infoDivBox").show();
     $("#errorWKT").val("ERROR: Malformed WKT. Please check and try again.");
   } else if (geojson.type == "MultiPoint") {
-    alert(
+    info.dialogError(
       "MULTIPOINT, MULTIPOLYGON with holes, and GEOMETRYCOLLECTION types are not supported."
     );
   } else {
@@ -185,9 +184,9 @@ const process_wkt_box = function () {
 };
 
 const process_point_kb_box = function () {
-  lat = parseFloat($("#keyboardLatitude").val());
-  lng = parseFloat($("#keyboardLongitude").val());
-  unc = $("#keyboardUncertainty").val();
+  const lat = parseFloat($("#keyboardLatitude").val());
+  const lng = parseFloat($("#keyboardLongitude").val());
+  let unc = $("#keyboardUncertainty").val();
   if (unc == "") {
     unc = null;
   } else {
@@ -706,7 +705,7 @@ const wktSize = function () {
 
 // Check that the info box is adequately filled. If the latitude box is set it means that the rest of values down to georeference sources are also set. Therefore, we only need to check that latitude, localiyt and georeferenced by are filled. Remarks are optional
 const validateInfoBox = function () {
-  empty_info = [];
+  const empty_info = [];
   if (document.getElementById("centroid_y").value == "") {
     empty_info.push("Point-radius is not calculated.");
   }
@@ -717,7 +716,7 @@ const validateInfoBox = function () {
     empty_info.push("The field 'Georeferenced by' is empty.");
   }
   if (empty_info.length != 0) {
-    message =
+    const message =
       "<b>The georeference is not complete:</b><br><br>" +
       empty_info.join("<br>") +
       "</ul>";
@@ -730,8 +729,6 @@ $("#validate_georeference").on("click", function () {
   if (validateInfoBox()) {
     info.enable_copy_button(true);
     // info.enable_validate_button(false);
-  } else {
-    console.log(info.generate_location_id());
   }
 });
 
@@ -750,7 +747,7 @@ $("#cpdatanh").on("click", function () {
 });
 
 const handle_copy_data = function (withHeaders) {
-  wkt_length = wktSize();
+  const wkt_length = wktSize();
   if (wkt_length != null) {
     showModal(withHeaders, wkt_length);
   } else {
@@ -804,7 +801,7 @@ $("#georeference_remarks").on("keydown", function (event) {
 // Return a number with space as thousands separator
 const format = function (num) {
   let nf = new Intl.NumberFormat("en-US");
-  s = nf.format(num);
+  let s = nf.format(num);
   s = s.replace(/,/g, " ");
   return s;
   // This regular expression did the same but is unsupported by Safari
@@ -817,7 +814,7 @@ const modal = document.getElementById("wkt_limit_box_modal");
 // Function to display the modal
 function showModal(withHeaders, wkt_length) {
   modal.style.display = "block";
-  message =
+  const message =
     "WARNING!\nThe size of this WKT is " +
     format(wkt_length) +
     " characters long. Usually spreadsheet applications have a limit on the maximum number of characters that are allowed per cell (e.g., Microsoft Excel: 32 767, Google Sheets: 50 000).\nDo you still want to copy the data including the WKT?";

@@ -6,6 +6,7 @@ const api_url = process.env.API_URL;
 const spec = require('./swagger-config.yaml');
 
 const parse_url = function(url){
+    let _url;
     if(url=='/'){
         const getUrl = window.location;
         const baseUrl = getUrl .protocol + "//" + getUrl.host;            

@@ -1,5 +1,4 @@
 const HtmlWebpackPlugin = require("html-webpack-plugin");
-const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const CompressionPlugin = require("compression-webpack-plugin");
 const webpack = require("webpack")
 const Dotenv = require("dotenv-webpack");
@@ -80,9 +79,6 @@ module.exports = {
     new webpack.ProvidePlugin({
       Buffer: ['buffer', 'Buffer'],
     }),    
-    new MiniCssExtractPlugin({
-      filename: "css/mystyles.css",
-    }),
     new CompressionPlugin({
       test: /\.(js|css)(\?.*)?$/i,
     }),
@@ -90,11 +86,9 @@ module.exports = {
   ],
   module: {
     rules: [
-      { test: /\.css$/i, exclude: /mystyle\.css$/, use: ["style-loader", "css-loader"] },
+      { test: /\.css$/i, use: ["style-loader", "css-loader"] },
       // yaml-loader emits JSON; webpack 5 parses JSON modules itself
       { test: /\.yaml$/, type: "json", use: [{ loader: "yaml-loader", options: { asJSON: true } }] },
-      // Extracted into css/mystyles.css, which the pages link, rather than injected by JS
-      { test: /mystyle\.css$/, use: [MiniCssExtractPlugin.loader, "css-loader"] },
       { test: /\.(png|svg|jpg|jpeg|gif)$/i, type: "asset/resource" },
     ],
   },
